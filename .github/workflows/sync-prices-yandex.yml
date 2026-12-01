@@ -20,14 +20,21 @@ jobs:
       - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Upload prices.json to Yandex
+      - name: Upload prices to both Yandex buckets
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.YC_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ru-central1
           AWS_EC2_METADATA_DISABLED: "true"
         run: |
+          set -e
+
           aws --endpoint-url=https://storage.yandexcloud.net \
             s3 cp prices.json s3://benz-opt.ru/prices.json \
+            --content-type "application/json" \
+            --cache-control "no-cache"
+
+          aws --endpoint-url=https://storage.yandexcloud.net \
+            s3 cp prices.json s3://www.benz-opt.ru/prices.json \
             --content-type "application/json" \
             --cache-control "no-cache"
